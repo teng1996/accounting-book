@@ -657,3 +657,106 @@ body {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Chart Section */
+.chart-section {
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.chart-section .section-header {
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.chart-period {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  background: var(--bg);
+  padding: 4px 10px;
+  border-radius: 12px;
+  margin-left: auto;
+}
+
+.chart-container {
+  height: 180px;
+  margin-bottom: 16px;
+}
+
+.chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--ink-light);
+  font-size: 14px;
+}
+
+/* Chart Tooltip */
+.chart-tooltip {
+  background: var(--paper-elevated);
+  border-radius: var(--radius-xs);
+  padding: 10px 14px;
+  box-shadow: var(--shadow-elevated);
+  border: 1px solid var(--bg-warm);
+}
+
+.tooltip-date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.tooltip-value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.tooltip-value.income {
+  color: var(--accent-income);
+}
+
+.tooltip-value.expense {
+  color: var(--accent-expense);
+}
+
+/* Chart Legend */
+.chart-legend {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bg-warm);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.legend-dot.income {
+  background: var(--accent-income);
+}
+
+.legend-dot.expense {
+  background: var(--accent-expense);
+}
+
+.legend-label {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+

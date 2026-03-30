@@ -1,10 +1,25 @@
 import { useState, useEffect, useMemo } from 'react';
 import type { Transaction, TransactionType } from './types';
 import { defaultCategories } from './data/categories';
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
 import './App.css';
 
 interface GroupedTransactions {
   [key: string]: Transaction[];
+}
+
+interface ChartData {
+  date: string;
+  income: number;
+  expense: number;
 }
 
 function App() {
@@ -39,6 +54,33 @@ function App() {
       .filter((t) => t.type === 'expense')
       .reduce((sum, t) => sum + t.amount, 0);
     return { income, expense, balance: income - expense };
+  }, [transactions]);
+
+  // 图表数据 - 最近7天
+  const chartData = useMemo(() => {
+    const data: ChartData[] = [];
+    const today = new Date();
+
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toISOString().split('T')[0];
+      const dayTransactions = transactions.filter((t) => t.date === dateStr);
+
+      const income = dayTransactions
+        .filter((t) => t.type === 'income')
+        .reduce((sum, t) => sum + t.amount, 0);
+      const expense = dayTransactions
+        .filter((t) => t.type === 'expense')
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      data.push({
+        date: `${d.getMonth() + 1}/${d.getDate()}`,
+        income,
+        expense,
+      });
+    }
+    return data;
   }, [transactions]);
 
   // 过滤后的交易记录
@@ -113,6 +155,27 @@ function App() {
     return weekdays[new Date(dateStr).getDay()];
   };
 
+  // 自定义 Tooltip
+  const CustomTooltip = ({ active, payload, label }: {
+    active?: boolean;
+    payload?: Array<{ value: number; dataKey: string }>;
+    label?: string;
+  }) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="chart-tooltip">
+          <p className="tooltip-date">{label}</p>
+          {payload.map((entry, index) => (
+            <p key={index} className={`tooltip-value ${entry.dataKey}`}>
+              {entry.dataKey === 'income' ? '收入' : '支出'}: ¥{entry.value.toFixed(2)}
+            </p>
+          ))}
+        </div>
+      );
+    }
+    return null;
+  };
+
   return (
     <div className="app">
       <header className="header">
@@ -134,6 +197,80 @@ function App() {
           <span className="stat-value">
             {stats.balance >= 0 ? '+' : ''}{stats.balance.toFixed(2)}
           </span>
+        </div>
+      </section>
+
+      {/* 趋势图表 */}
+      <section className="chart-section">
+        <div className="section-header">
+          <div className="section-icon">📈</div>
+          <h2 className="section-title">收支趋势</h2>
+          <span className="chart-period">近7天</span>
+        </div>
+        <div className="chart-container">
+          {transactions.length === 0 ? (
+            <div className="chart-empty">
+              <span>暂无数据</span>
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height={180}>
+              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="incomeGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#2D5A3D" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="#2D5A3D" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="expenseGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#8B3A3A" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="#8B3A3A" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E8E4DE" vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: '#8B7D6B', fontSize: 11, fontFamily: 'DM Mono' }}
+                  dy={10}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: '#8B7D6B', fontSize: 10, fontFamily: 'DM Mono' }}
+                  tickFormatter={(value) => value > 0 ? `¥${value}` : ''}
+                />
+                <Tooltip content={<CustomTooltip />} />
+                <Area
+                  type="monotone"
+                  dataKey="income"
+                  stroke="#2D5A3D"
+                  strokeWidth={2}
+                  fill="url(#incomeGradient)"
+                  dot={{ fill: '#2D5A3D', strokeWidth: 2, r: 3 }}
+                  activeDot={{ r: 5, fill: '#2D5A3D' }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="expense"
+                  stroke="#8B3A3A"
+                  strokeWidth={2}
+                  fill="url(#expenseGradient)"
+                  dot={{ fill: '#8B3A3A', strokeWidth: 2, r: 3 }}
+                  activeDot={{ r: 5, fill: '#8B3A3A' }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+        <div className="chart-legend">
+          <div className="legend-item">
+            <span className="legend-dot income"></span>
+            <span className="legend-label">收入</span>
+          </div>
+          <div className="legend-item">
+            <span className="legend-dot expense"></span>
+            <span className="legend-label">支出</span>
+          </div>
         </div>
       </section>
 
