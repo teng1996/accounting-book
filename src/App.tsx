@@ -10,6 +10,17 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
+import {
+  BookOpen,
+  TrendingUp,
+  TrendingDown,
+  Wallet,
+  Pencil,
+  LayoutList,
+  FileText,
+  Trash2,
+  type LucideIcon,
+} from 'lucide-react';
 import './App.css';
 
 interface GroupedTransactions {
@@ -21,6 +32,11 @@ interface ChartData {
   income: number;
   expense: number;
 }
+
+// 图标映射组件
+const IconComponent = ({ icon: Icon, size = 20, className = '' }: { icon: LucideIcon; size?: number; className?: string }) => {
+  return <Icon size={size} className={className} strokeWidth={1.5} />;
+};
 
 function App() {
   const [transactions, setTransactions] = useState<Transaction[]>(() => {
@@ -179,20 +195,32 @@ function App() {
   return (
     <div className="app">
       <header className="header">
-        <h1>我的<span>账本</span></h1>
+        <div className="header-icon">
+          <BookOpen size={32} strokeWidth={1.5} />
+        </div>
+        <h1>我的账本</h1>
         <p className="header-subtitle">Personal Accounting</p>
       </header>
 
       <section className="stats-section">
         <div className="stat-card income">
+          <div className="stat-icon">
+            <TrendingUp size={18} />
+          </div>
           <span className="stat-label">Income</span>
           <span className="stat-value">+{stats.income.toFixed(2)}</span>
         </div>
         <div className="stat-card expense">
+          <div className="stat-icon">
+            <TrendingDown size={18} />
+          </div>
           <span className="stat-label">Expense</span>
           <span className="stat-value">-{stats.expense.toFixed(2)}</span>
         </div>
         <div className="stat-card balance">
+          <div className="stat-icon">
+            <Wallet size={18} />
+          </div>
           <span className="stat-label">Balance</span>
           <span className="stat-value">
             {stats.balance >= 0 ? '+' : ''}{stats.balance.toFixed(2)}
@@ -203,13 +231,16 @@ function App() {
       {/* 趋势图表 */}
       <section className="chart-section">
         <div className="section-header">
-          <div className="section-icon">📈</div>
+          <div className="section-icon-wrap chart-icon">
+            <TrendingUp size={18} />
+          </div>
           <h2 className="section-title">收支趋势</h2>
           <span className="chart-period">近7天</span>
         </div>
         <div className="chart-container">
           {transactions.length === 0 ? (
             <div className="chart-empty">
+              <FileText size={32} className="empty-chart-icon" />
               <span>暂无数据</span>
             </div>
           ) : (
@@ -276,7 +307,9 @@ function App() {
 
       <section className="form-section">
         <div className="section-header">
-          <div className="section-icon">✏️</div>
+          <div className="section-icon-wrap form-icon">
+            <Pencil size={18} />
+          </div>
           <h2 className="section-title">记一笔</h2>
         </div>
         <form onSubmit={handleSubmit}>
@@ -339,7 +372,9 @@ function App() {
                   className={`category-item ${category === cat.id ? 'active' : ''}`}
                   onClick={() => setCategory(cat.id)}
                 >
-                  <span className="icon">{cat.icon}</span>
+                  <span className="icon">
+                    <IconComponent icon={cat.IconComponent} size={22} />
+                  </span>
                   <span className="name">{cat.name}</span>
                 </button>
               ))}
@@ -365,7 +400,9 @@ function App() {
       <section className="list-section">
         <div className="list-header">
           <div className="section-header" style={{ marginBottom: 0, flex: 1 }}>
-            <div className="section-icon">📋</div>
+            <div className="section-icon-wrap list-icon">
+              <LayoutList size={18} />
+            </div>
             <h2 className="section-title">收支明细</h2>
           </div>
           <div className="filter-tabs">
@@ -393,7 +430,9 @@ function App() {
         <div className="transaction-list">
           {filteredTransactions.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-illustration">📝</div>
+              <div className="empty-illustration">
+                <FileText size={40} />
+              </div>
               <p className="empty-text">暂无记录，记第一笔账吧</p>
             </div>
           ) : (
@@ -404,13 +443,14 @@ function App() {
                 </div>
                 {monthTransactions.map((transaction) => {
                   const catInfo = getCategoryInfo(transaction.category);
+                  const CatIcon = catInfo?.IconComponent || FileText;
                   return (
                     <div
                       key={transaction.id}
                       className={`transaction-item ${transaction.type}`}
                     >
                       <div className="transaction-icon">
-                        {catInfo?.icon || '📝'}
+                        <CatIcon size={20} />
                       </div>
                       <div className="transaction-details">
                         <div className="transaction-category">
@@ -435,7 +475,7 @@ function App() {
                         onClick={() => handleDelete(transaction.id)}
                         title="删除"
                       >
-                        ×
+                        <Trash2 size={16} />
                       </button>
                     </div>
                   );

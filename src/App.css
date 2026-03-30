@@ -75,6 +75,12 @@ body {
   position: relative;
 }
 
+.header-icon {
+  color: var(--accent-gold);
+  margin-bottom: 12px;
+  opacity: 0.8;
+}
+
 .header::after {
   content: '';
   position: absolute;
@@ -118,13 +124,30 @@ body {
 .stat-card {
   background: var(--paper);
   border-radius: var(--radius);
-  padding: 24px 16px;
+  padding: 20px 16px;
   text-align: center;
   box-shadow: var(--shadow-soft);
   border: 1px solid rgba(255, 255, 255, 0.8);
   position: relative;
   overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-icon {
+  margin-bottom: 8px;
+  opacity: 0.6;
+}
+
+.stat-card.income .stat-icon {
+  color: var(--accent-income);
+}
+
+.stat-card.expense .stat-icon {
+  color: var(--accent-expense);
+}
+
+.stat-card.balance .stat-icon {
+  color: var(--accent-gold);
 }
 
 .stat-card::before {
@@ -199,22 +222,26 @@ body {
   margin-bottom: 24px;
 }
 
-.section-icon {
+.section-icon-wrap {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  color: white;
 }
 
-.form-section .section-icon {
-  background: var(--accent-gold-soft);
+.section-icon-wrap.form-icon {
+  background: var(--accent-gold);
 }
 
-.list-section .section-icon {
-  background: var(--accent-income-soft);
+.section-icon-wrap.list-icon {
+  background: var(--accent-income);
+}
+
+.section-icon-wrap.chart-icon {
+  background: var(--accent-gold);
 }
 
 .section-title {
@@ -359,6 +386,15 @@ body {
 .category-item .icon {
   font-size: 22px;
   line-height: 1;
+  color: var(--ink-muted);
+  transition: color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.category-item.active .icon {
+  color: var(--accent-gold);
 }
 
 .category-item .name {
@@ -473,7 +509,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 32px;
+  color: var(--ink-light);
 }
 
 .empty-text {
@@ -507,7 +543,7 @@ body {
   justify-content: center;
   background: var(--paper-elevated);
   border-radius: var(--radius-xs);
-  font-size: 20px;
+  color: var(--ink-muted);
   box-shadow: var(--shadow-inner);
   flex-shrink: 0;
 }
@@ -689,11 +725,17 @@ body {
 
 .chart-empty {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   height: 100%;
   color: var(--ink-light);
   font-size: 14px;
+  gap: 8px;
+}
+
+.empty-chart-icon {
+  opacity: 0.5;
 }
 
 /* Chart Tooltip */
