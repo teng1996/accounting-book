@@ -3,6 +3,10 @@ import type { Transaction, TransactionType } from './types';
 import { defaultCategories } from './data/categories';
 import './App.css';
 
+interface GroupedTransactions {
+  [key: string]: Transaction[];
+}
+
 function App() {
   const [transactions, setTransactions] = useState<Transaction[]>(() => {
     const saved = localStorage.getItem('transactions');
@@ -48,6 +52,20 @@ function App() {
     );
   }, [transactions, filterType]);
 
+  // 按月份分组
+  const groupedTransactions = useMemo(() => {
+    const grouped: GroupedTransactions = {};
+    filteredTransactions.forEach((t) => {
+      const date = new Date(t.date);
+      const key = `${date.getFullYear()}年${date.getMonth() + 1}月`;
+      if (!grouped[key]) {
+        grouped[key] = [];
+      }
+      grouped[key].push(t);
+    });
+    return grouped;
+  }, [filteredTransactions]);
+
   // 添加交易
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,41 +104,47 @@ function App() {
   // 格式化日期
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('zh-CN', {
-      month: 'short',
-      day: 'numeric',
-    });
+    return `${date.getMonth() + 1}/${date.getDate()}`;
+  };
+
+  // 获取星期几
+  const getWeekday = (dateStr: string) => {
+    const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    return weekdays[new Date(dateStr).getDay()];
   };
 
   return (
     <div className="app">
       <header className="header">
-        <h1>💰 记账本</h1>
-        <p>记录每一笔收支</p>
+        <h1>我的<span>账本</span></h1>
+        <p className="header-subtitle">Personal Accounting</p>
       </header>
 
       <section className="stats-section">
         <div className="stat-card income">
-          <span className="stat-label">收入</span>
-          <span className="stat-value">+¥{stats.income.toFixed(2)}</span>
+          <span className="stat-label">Income</span>
+          <span className="stat-value">+{stats.income.toFixed(2)}</span>
         </div>
         <div className="stat-card expense">
-          <span className="stat-label">支出</span>
-          <span className="stat-value">-¥{stats.expense.toFixed(2)}</span>
+          <span className="stat-label">Expense</span>
+          <span className="stat-value">-{stats.expense.toFixed(2)}</span>
         </div>
         <div className="stat-card balance">
-          <span className="stat-label">结余</span>
+          <span className="stat-label">Balance</span>
           <span className="stat-value">
-            {stats.balance >= 0 ? '+' : ''}¥{stats.balance.toFixed(2)}
+            {stats.balance >= 0 ? '+' : ''}{stats.balance.toFixed(2)}
           </span>
         </div>
       </section>
 
       <section className="form-section">
-        <h2>记一笔</h2>
+        <div className="section-header">
+          <div className="section-icon">✏️</div>
+          <h2 className="section-title">记一笔</h2>
+        </div>
         <form onSubmit={handleSubmit}>
-          <div className="form-row">
-            <div className="form-group type-selector">
+          <div className="form-group">
+            <div className="type-selector-wrapper">
               <button
                 type="button"
                 className={type === 'expense' ? 'active' : ''}
@@ -129,7 +153,7 @@ function App() {
                   setCategory('');
                 }}
               >
-                支出
+                <span>支出</span>
               </button>
               <button
                 type="button"
@@ -139,7 +163,7 @@ function App() {
                   setCategory('');
                 }}
               >
-                收入
+                <span>收入</span>
               </button>
             </div>
           </div>
@@ -169,13 +193,13 @@ function App() {
           </div>
 
           <div className="form-group">
-            <label>类别</label>
+            <label>分类</label>
             <div className="category-grid">
               {filteredCategories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
-                  className={category === cat.id ? 'active' : ''}
+                  className={`category-item ${category === cat.id ? 'active' : ''}`}
                   onClick={() => setCategory(cat.id)}
                 >
                   <span className="icon">{cat.icon}</span>
@@ -191,20 +215,23 @@ function App() {
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="添加备注（可选）"
+              placeholder="添加备注..."
             />
           </div>
 
           <button type="submit" className="submit-btn">
-            保存
+            保存记录
           </button>
         </form>
       </section>
 
       <section className="list-section">
         <div className="list-header">
-          <h2>收支明细</h2>
-          <div className="filter-buttons">
+          <div className="section-header" style={{ marginBottom: 0, flex: 1 }}>
+            <div className="section-icon">📋</div>
+            <h2 className="section-title">收支明细</h2>
+          </div>
+          <div className="filter-tabs">
             <button
               className={filterType === 'all' ? 'active' : ''}
               onClick={() => setFilterType('all')}
@@ -229,50 +256,55 @@ function App() {
         <div className="transaction-list">
           {filteredTransactions.length === 0 ? (
             <div className="empty-state">
-              <span className="empty-icon">📋</span>
-              <p>暂无记录</p>
+              <div className="empty-illustration">📝</div>
+              <p className="empty-text">暂无记录，记第一笔账吧</p>
             </div>
           ) : (
-            filteredTransactions.map((transaction) => {
-              const catInfo = getCategoryInfo(transaction.category);
-              return (
-                <div
-                  key={transaction.id}
-                  className={`transaction-item ${transaction.type}`}
-                >
-                  <div className="transaction-icon">
-                    {catInfo?.icon || '📝'}
-                  </div>
-                  <div className="transaction-info">
-                    <span className="transaction-category">
-                      {catInfo?.name || transaction.category}
-                    </span>
-                    {transaction.description && (
-                      <span className="transaction-desc">
-                        {transaction.description}
-                      </span>
-                    )}
-                  </div>
-                  <div className="transaction-meta">
-                    <span
-                      className={`transaction-amount ${transaction.type}`}
-                    >
-                      {formatAmount(transaction.amount, transaction.type)}
-                    </span>
-                    <span className="transaction-date">
-                      {formatDate(transaction.date)}
-                    </span>
-                  </div>
-                  <button
-                    className="delete-btn"
-                    onClick={() => handleDelete(transaction.id)}
-                    title="删除"
-                  >
-                    ×
-                  </button>
+            Object.entries(groupedTransactions).map(([month, monthTransactions]) => (
+              <div key={month}>
+                <div className="month-divider">
+                  <span className="month-label">{month}</span>
                 </div>
-              );
-            })
+                {monthTransactions.map((transaction) => {
+                  const catInfo = getCategoryInfo(transaction.category);
+                  return (
+                    <div
+                      key={transaction.id}
+                      className={`transaction-item ${transaction.type}`}
+                    >
+                      <div className="transaction-icon">
+                        {catInfo?.icon || '📝'}
+                      </div>
+                      <div className="transaction-details">
+                        <div className="transaction-category">
+                          {catInfo?.name || transaction.category}
+                        </div>
+                        {transaction.description && (
+                          <div className="transaction-desc">
+                            {transaction.description}
+                          </div>
+                        )}
+                      </div>
+                      <div className="transaction-meta">
+                        <span className={`transaction-amount ${transaction.type}`}>
+                          {formatAmount(transaction.amount, transaction.type)}
+                        </span>
+                        <span className="transaction-date">
+                          {formatDate(transaction.date)} {getWeekday(transaction.date)}
+                        </span>
+                      </div>
+                      <button
+                        className="delete-btn"
+                        onClick={() => handleDelete(transaction.id)}
+                        title="删除"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            ))
           )}
         </div>
       </section>
