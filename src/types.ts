@@ -7,6 +7,7 @@ export interface Transaction {
   category: string;
   description: string;
   date: string;
+  receipts?: string[]; // Base64 编码的图片数组
 }
 
 export interface Category {

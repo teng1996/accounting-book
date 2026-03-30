@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import type { Transaction, TransactionType } from './types';
 import { defaultCategories } from './data/categories';
+import { ImageUpload } from './components/ImageUpload';
+import { ImagePreview } from './components/ImagePreview';
 import {
   AreaChart,
   Area,
@@ -49,6 +51,7 @@ function App() {
   const [description, setDescription] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [filterType, setFilterType] = useState<'all' | TransactionType>('all');
+  const [receipts, setReceipts] = useState<string[]>([]);
 
   // 保存到 localStorage
   useEffect(() => {
@@ -136,11 +139,13 @@ function App() {
       category,
       description,
       date,
+      receipts: receipts.length > 0 ? receipts : undefined,
     };
 
     setTransactions([...transactions, newTransaction]);
     setAmount('');
     setDescription('');
+    setReceipts([]);
   };
 
   // 删除交易
@@ -391,6 +396,15 @@ function App() {
             />
           </div>
 
+          <div className="form-group">
+            <label>凭证图片</label>
+            <ImageUpload
+              images={receipts}
+              onImagesChange={setReceipts}
+              maxImages={5}
+            />
+          </div>
+
           <button type="submit" className="submit-btn">
             保存记录
           </button>
@@ -461,6 +475,7 @@ function App() {
                             {transaction.description}
                           </div>
                         )}
+                        <ImagePreview images={transaction.receipts || []} />
                       </div>
                       <div className="transaction-meta">
                         <span className={`transaction-amount ${transaction.type}`}>
